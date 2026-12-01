@@ -6,6 +6,7 @@ Sitio oficial de la Lic. Mariela Barruti: nutrición online en toda Argentina y 
 
 - **Sitio:** https://nutricioninnovadora.com.ar
 - **Tienda:** https://tienda.nutricioninnovadora.com.ar
+- **Panel de eBooks (Sanity Studio):** https://nutricion-innovadora.sanity.studio
 - **Instagram:** https://www.instagram.com/marielabarruti.nutricionista
 - **WhatsApp:** https://wa.me/5493544507975
 
@@ -20,6 +21,7 @@ Sitio oficial de la Lic. Mariela Barruti: nutrición online en toda Argentina y 
 | shadcn/ui + Radix UI | Componentes ya hechos y accesibles (botones, menús, acordeones). |
 | Nitro | Empaqueta el sitio para publicarlo en producción. |
 | TypeScript | JavaScript con tipos, para detectar errores antes de publicar. |
+| Sanity CMS | Gestiona el catálogo de eBooks y sus portadas desde un panel web sin tocar código. |
 | ESLint + Prettier | Controlan la calidad y el formato del código. |
 
 ## Requisitos
@@ -38,18 +40,30 @@ npm run lint      # revisa la calidad del código
 npm run format    # formatea el código con Prettier
 ```
 
+## Variables de entorno
+
+Crear un archivo `.env` en la raíz (y cargarlas en Vercel):
+
+```env
+VITE_SANITY_PROJECT_ID=tu_project_id
+VITE_SANITY_DATASET=production
+```
+
 ## Estructura del proyecto
 
 ```
 public/               Imágenes y archivos estáticos (robots.txt, sitemap.xml, llms.txt)
+sanity/               Schemas de Sanity CMS (ebook.ts)
 src/
   components/         Componentes reutilizables de la interfaz
-  lib/                Utilidades y manejo de errores
+  lib/                Cliente de Sanity (sanity.ts) y utilidades
   routes/             Páginas del sitio (__root.tsx e index.tsx)
   router.tsx          Configuración del router
   server.ts           Punto de entrada del servidor
   start.ts            Configuración de inicio de TanStack Start
   styles.css          Estilos globales
+sanity.config.ts      Configuración de Sanity Studio
+sanity.cli.ts         Configuración de CLI y deploy de Sanity Studio
 vite.config.ts        Configuración de Vite y Nitro
 ```
 
