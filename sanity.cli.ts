@@ -6,4 +6,7 @@ export default defineCliConfig({
     dataset: "production",
   },
   studioHost: "nutricion-innovadora",
+  deployment: {
+    appId: "x4qrpx43fhwhlouddsp3h3tt",
+  },
 });

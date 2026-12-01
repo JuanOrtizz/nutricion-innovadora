@@ -509,31 +509,6 @@ function buildStructuredData() {
     })),
   };
 
-  const productList = {
-    "@type": "ItemList",
-    "@id": `${SITE_URL}/#productos`,
-    name: "eBooks de Nutrición Innovadora",
-    itemListElement: catalog.map((product, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.title,
-        description: product.text,
-        image: `${SITE_URL}${product.cover}`,
-        brand: { "@type": "Brand", name: SITE_NAME },
-        offers: {
-          "@type": "Offer",
-          price: parseArsPrice(product.price),
-          priceCurrency: "ARS",
-          availability: "https://schema.org/InStock",
-          url: product.link,
-          seller: { "@id": organizationId },
-        },
-      },
-    })),
-  };
-
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -543,7 +518,6 @@ function buildStructuredData() {
       webPage,
       service,
       faqPage,
-      productList,
     ],
   };
 }
