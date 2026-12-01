@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { sanityClient, urlFor, type SanityEbook } from "@/lib/sanity";
 
 const WHATSAPP = `https://wa.me/5493544507975?text=${encodeURIComponent(
   "¡Hola! Quiero recibir asesoramiento personalizado sobre los eBooks de Nutrición Innovadora. ¡Gracias!",
@@ -97,64 +98,87 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const catalog = [
-  {
-    id: 1,
-    featured: true,
-    title: "Colección Bienestar — 4 Ebooks + Mini App Interactiva",
-    subtitle: "Pack Completo · 4 eBooks + Mini App Interactiva",
-    text: "El programa integral definitivo: incluye los 4 eBooks esenciales de nutrición consciente, planes alimentarios y acceso a su mini app interactiva de acompañamiento.",
-    cover: "/coleccion-de-bienestar.webp",
-    badge: "MÁS ELEGIDO · 50% OFF",
-    oldPrice: "$49.900,00",
-    price: "$24.900,00",
-    cta: "Comprar Colección Completa",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/coleccion-de-bienestar",
-  },
-  {
-    id: 2,
-    featured: false,
-    title: "Alimentación en la perimenopausia — Ebook",
-    subtitle: "eBook + Mini App Interactiva",
-    text: "Estrategias nutricionales y hábitos prácticos para transitar esta etapa con equilibrio hormonal, vitalidad y liviandad, sin dietas restrictivas.",
-    cover: "/alimentacion-perimenopausia.webp",
-    badge: "40% OFF",
-    oldPrice: "$25.000,00",
-    price: "$15.000,00",
-    cta: "Comprar eBook",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/alimentacion-en-la-perimenopausia-ebook",
-  },
-  {
-    id: 3,
-    featured: false,
-    title: "Alimentacion para favorecer el equilibrio metabolico",
-    subtitle: "eBook + Mini App Interactiva",
-    text: "Una guía clara y aplicable para activar tu metabolismo, regular tus niveles de energía y desinflamar tu cuerpo desde la ciencia y la empatía.",
-    cover: "/equilibrio-metabolico.webp",
-    badge: "40% OFF",
-    oldPrice: "$25.000,00",
-    price: "$15.000,00",
-    cta: "Comprar eBook",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/alimentacion-para-favorecer-el-equilibrio-metabolico",
-  },
-  {
-    id: 4,
-    featured: false,
-    title: "Estrategias para controlar la ansiedad con la comida — Ebook",
-    subtitle: "eBook + Mini App Interactiva",
-    text: "Herramientas de nutrición consciente y gestión emocional para liberarte del hambre emocional, los picoteos constantes y la culpa al comer.",
-    cover: "/ansiedad-comida.webp",
-    badge: "40% OFF",
-    oldPrice: "$25.000,00",
-    price: "$15.000,00",
-    cta: "Comprar eBook",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/estrategias-para-controlar-la-ansiedad-con-la-comida-ebook",
-  },
-];
+interface CatalogItem {
+  id: number;
+  featured: boolean;
+  title: string;
+  subtitle: string;
+  text: string;
+  cover: string;
+  badge: string;
+  oldPrice: string;
+  price: string;
+  cta: string;
+  link: string;
+}
 
 function Catalog() {
-  const featuredProduct = catalog.find((p) => p.featured) || catalog[0]!;
-  const otherProducts = catalog.filter((p) => p.id !== featuredProduct.id);
+  const [products, setProducts] = useState<CatalogItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    sanityClient
+      .fetch<SanityEbook[]>(
+        `*[_type == "ebook"] | order(featured desc, order asc) {
+          _id,
+          title,
+          subtitle,
+          description,
+          cover,
+          badge,
+          price,
+          oldPrice,
+          cta,
+          link,
+          featured
+        }`
+      )
+      .then((items) => {
+        if (!active) return;
+        setProducts(
+          (items ?? []).map((item, idx) => ({
+            id: idx + 1,
+            featured: Boolean(item.featured),
+            title: item.title,
+            subtitle: item.subtitle ?? "",
+            text: item.description ?? "",
+            cover: item.cover ? urlFor(item.cover).width(800).auto("format").url() : "",
+            badge: item.badge ?? "",
+            oldPrice: item.oldPrice ?? "",
+            price: item.price ?? "",
+            cta: item.cta ?? "Comprar eBook",
+            link: item.link,
+          }))
+        );
+      })
+      .catch(() => {
+        // Error de red al consultar Sanity
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="catalogo" className="mx-auto max-w-7xl px-5 py-24 lg:px-10 lg:py-32">
+        <SectionTitle kicker="Catálogo oficial" center>Elegí cómo transformar tu bienestar</SectionTitle>
+        <p className="mx-auto mt-10 text-center text-sm text-muted-foreground">Cargando catálogo...</p>
+      </section>
+    );
+  }
+
+  if (products.length === 0) {
+    return null;
+  }
+
+  const featuredProduct = products.find((p) => p.featured) || products[0]!;
+  const otherProducts = products.filter((p) => p.id !== featuredProduct.id);
 
   return (
     <section
