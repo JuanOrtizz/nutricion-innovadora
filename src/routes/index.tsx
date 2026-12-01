@@ -370,10 +370,6 @@ const faqs: [string, string][] = [
     "Sí. Todo el contenido funciona en celular, tablet y computadora. La mini app está optimizada para Android y navegadores modernos.",
   ],
   [
-    "¿Es para mí si no sé nada de microbiota?",
-    "Totalmente. Los conceptos están explicados desde cero, con lenguaje claro y ejemplos cotidianos.",
-  ],
-  [
     "¿Voy a tener soporte?",
     "Sí. Ante cualquier dificultad con el acceso o los materiales, vas a poder escribirnos para recibir ayuda.",
   ],
