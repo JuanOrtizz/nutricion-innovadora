@@ -15,7 +15,7 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { sanityClient, urlFor, type SanityEbook } from "@/lib/sanity";
+import { fetchEbooks, urlFor, type SanityEbook } from "@/lib/sanity";
 
 const WHATSAPP = `https://wa.me/5493544507975?text=${encodeURIComponent(
   "¡Hola! Quiero recibir asesoramiento personalizado sobre los eBooks de Nutrición Innovadora. ¡Gracias!",
@@ -35,7 +35,16 @@ const CONTACT_PHONE = "+5493544507975";
 const INSTAGRAM_URL = "https://www.instagram.com/marielabarruti.nutricionista";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  loader: async (): Promise<CatalogItem[]> => {
+    try {
+      const ebooks = await fetchEbooks();
+      const mapped = ebooks.map(mapEbook);
+      return mapped.length > 0 ? mapped : fallbackCatalog;
+    } catch {
+      return fallbackCatalog;
+    }
+  },
+  head: ({ loaderData }) => ({
     meta: [
       {
         title:
@@ -91,7 +100,9 @@ export const Route = createFileRoute("/")({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(buildStructuredData()),
+        children: JSON.stringify(
+          buildStructuredData(loaderData ?? fallbackCatalog),
+        ),
       },
     ],
   }),
@@ -105,6 +116,8 @@ interface CatalogItem {
   subtitle: string;
   text: string;
   cover: string;
+  coverWidth: number;
+  coverHeight: number;
   badge: string;
   oldPrice: string;
   price: string;
@@ -112,67 +125,90 @@ interface CatalogItem {
   link: string;
 }
 
-function Catalog() {
-  const [products, setProducts] = useState<CatalogItem[]>([]);
-  const [loading, setLoading] = useState(true);
+const fallbackCatalog: CatalogItem[] = [
+  {
+    id: 1,
+    featured: true,
+    title: "Colección Bienestar — 4 Ebooks + Mini App Interactiva",
+    subtitle: "Pack Completo · 4 eBooks + Mini App Interactiva",
+    text: "El programa integral definitivo: incluye los 4 eBooks esenciales de nutrición consciente, planes alimentarios y acceso a su mini app interactiva de acompañamiento.",
+    cover: "/coleccion-de-bienestar.webp",
+    coverWidth: 352,
+    coverHeight: 352,
+    badge: "MÁS ELEGIDO · 50% OFF",
+    oldPrice: "$49.900,00",
+    price: "$24.900,00",
+    cta: "Comprar Colección Completa",
+    link: "https://tienda.nutricioninnovadora.com.ar/products/coleccion-de-bienestar",
+  },
+  {
+    id: 2,
+    featured: false,
+    title: "Alimentación en la perimenopausia — Ebook",
+    subtitle: "eBook + Mini App Interactiva",
+    text: "Estrategias nutricionales y hábitos prácticos para transitar esta etapa con equilibrio hormonal, vitalidad y liviandad, sin dietas restrictivas.",
+    cover: "/alimentacion-perimenopausia.webp",
+    coverWidth: 352,
+    coverHeight: 528,
+    badge: "40% OFF",
+    oldPrice: "$25.000,00",
+    price: "$15.000,00",
+    cta: "Comprar eBook",
+    link: "https://tienda.nutricioninnovadora.com.ar/products/alimentacion-en-la-perimenopausia-ebook",
+  },
+  {
+    id: 3,
+    featured: false,
+    title: "Alimentación para favorecer el equilibrio metabólico",
+    subtitle: "eBook + Mini App Interactiva",
+    text: "Una guía clara y aplicable para activar tu metabolismo, regular tus niveles de energía y desinflamar tu cuerpo desde la ciencia y la empatía.",
+    cover: "/equilibrio-metabolico.webp",
+    coverWidth: 352,
+    coverHeight: 528,
+    badge: "40% OFF",
+    oldPrice: "$25.000,00",
+    price: "$15.000,00",
+    cta: "Comprar eBook",
+    link: "https://tienda.nutricioninnovadora.com.ar/products/alimentacion-para-favorecer-el-equilibrio-metabolico",
+  },
+  {
+    id: 4,
+    featured: false,
+    title: "Estrategias para controlar la ansiedad con la comida — Ebook",
+    subtitle: "eBook + Mini App Interactiva",
+    text: "Herramientas de nutrición consciente y gestión emocional para liberarte del hambre emocional, los picoteos constantes y la culpa al comer.",
+    cover: "/ansiedad-comida.webp",
+    coverWidth: 352,
+    coverHeight: 528,
+    badge: "40% OFF",
+    oldPrice: "$25.000,00",
+    price: "$15.000,00",
+    cta: "Comprar eBook",
+    link: "https://tienda.nutricioninnovadora.com.ar/products/estrategias-para-controlar-la-ansiedad-con-la-comida-ebook",
+  },
+];
 
-  useEffect(() => {
-    let active = true;
-    sanityClient
-      .fetch<SanityEbook[]>(
-        `*[_type == "ebook"] | order(featured desc, order asc) {
-          _id,
-          title,
-          subtitle,
-          description,
-          cover,
-          badge,
-          price,
-          oldPrice,
-          cta,
-          link,
-          featured
-        }`
-      )
-      .then((items) => {
-        if (!active) return;
-        setProducts(
-          (items ?? []).map((item, idx) => ({
-            id: idx + 1,
-            featured: Boolean(item.featured),
-            title: item.title,
-            subtitle: item.subtitle ?? "",
-            text: item.description ?? "",
-            cover: item.cover ? urlFor(item.cover).width(800).auto("format").url() : "",
-            badge: item.badge ?? "",
-            oldPrice: item.oldPrice ?? "",
-            price: item.price ?? "",
-            cta: item.cta ?? "Comprar eBook",
-            link: item.link,
-          }))
-        );
-      })
-      .catch(() => {
-        // Error de red al consultar Sanity
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+function mapEbook(item: SanityEbook, index: number): CatalogItem {
+  return {
+    id: index + 1,
+    featured: Boolean(item.featured),
+    title: item.title,
+    subtitle: item.subtitle ?? "",
+    text: item.description ?? "",
+    cover: item.cover
+      ? urlFor(item.cover).width(800).auto("format").url()
+      : "/hero.webp",
+    coverWidth: item.coverWidth ?? 800,
+    coverHeight: item.coverHeight ?? 800,
+    badge: item.badge ?? "",
+    oldPrice: item.oldPrice ?? "",
+    price: item.price ?? "",
+    cta: item.cta ?? "Comprar eBook",
+    link: item.link,
+  };
+}
 
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (loading) {
-    return (
-      <section id="catalogo" className="mx-auto max-w-7xl px-5 py-24 lg:px-10 lg:py-32">
-        <SectionTitle kicker="Catálogo oficial" center>Elegí cómo transformar tu bienestar</SectionTitle>
-        <p className="mx-auto mt-10 text-center text-sm text-muted-foreground">Cargando catálogo...</p>
-      </section>
-    );
-  }
-
+function Catalog({ products }: { products: CatalogItem[] }) {
   if (products.length === 0) {
     return null;
   }
@@ -202,6 +238,8 @@ function Catalog() {
               {featuredProduct.cover ? (
                 <img
                   src={featuredProduct.cover}
+                  width={featuredProduct.coverWidth}
+                  height={featuredProduct.coverHeight}
                   loading="lazy"
                   alt={featuredProduct.title}
                   className="size-full object-contain bg-background/20"
@@ -280,6 +318,8 @@ function Catalog() {
               {p.cover ? (
                 <img
                   src={p.cover}
+                  width={p.coverWidth}
+                  height={p.coverHeight}
                   loading="lazy"
                   alt={p.title}
                   className="size-full rounded object-contain transition-transform duration-500 group-hover:scale-105"
@@ -411,7 +451,11 @@ function parseArsPrice(price: string) {
   return Number(price.replace(/[^\d,]/g, "").replace(",", "."));
 }
 
-function buildStructuredData() {
+function absoluteUrl(value: string) {
+  return value.startsWith("http") ? value : `${SITE_URL}${value}`;
+}
+
+function buildStructuredData(products: CatalogItem[]) {
   const organizationId = `${SITE_URL}/#organization`;
   const personId = `${SITE_URL}/#mariela`;
   const websiteId = `${SITE_URL}/#website`;
@@ -509,6 +553,35 @@ function buildStructuredData() {
     })),
   };
 
+  const productList = {
+    "@type": "ItemList",
+    "@id": `${SITE_URL}/#productos`,
+    name: "eBooks de Nutrición Innovadora",
+    itemListElement: products.map((product, index) => {
+      const price = parseArsPrice(product.price);
+
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Product",
+          name: product.title,
+          description: product.text,
+          image: absoluteUrl(product.cover),
+          brand: { "@type": "Brand", name: SITE_NAME },
+          offers: {
+            "@type": "Offer",
+            ...(Number.isFinite(price) ? { price } : {}),
+            priceCurrency: "ARS",
+            availability: "https://schema.org/InStock",
+            url: product.link,
+            seller: { "@id": organizationId },
+          },
+        },
+      };
+    }),
+  };
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -518,6 +591,7 @@ function buildStructuredData() {
       webPage,
       service,
       faqPage,
+      productList,
     ],
   };
 }
@@ -587,6 +661,7 @@ function SectionTitle({
 }
 
 function Index() {
+  const products = Route.useLoaderData();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -906,7 +981,7 @@ function Index() {
       </section>
 
       {/* 2. CATÁLOGO DE PRODUCTOS (Destacado #1 + 3 eBooks con garantía integrada) */}
-      <Catalog />
+      <Catalog products={products} />
 
       {/* Franja de tranquilidad / garantía antes de opiniones */}
       <section className="border-y border-border bg-deep/70 py-14 lg:py-16">
