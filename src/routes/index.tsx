@@ -38,10 +38,9 @@ export const Route = createFileRoute("/")({
   loader: async (): Promise<CatalogItem[]> => {
     try {
       const ebooks = await fetchEbooks();
-      const mapped = ebooks.map(mapEbook);
-      return mapped.length > 0 ? mapped : fallbackCatalog;
+      return ebooks.map(mapEbook);
     } catch {
-      return fallbackCatalog;
+      return [];
     }
   },
   head: ({ loaderData }) => ({
@@ -100,9 +99,7 @@ export const Route = createFileRoute("/")({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(
-          buildStructuredData(loaderData ?? fallbackCatalog),
-        ),
+        children: JSON.stringify(buildStructuredData(loaderData ?? [])),
       },
     ],
   }),
@@ -116,77 +113,14 @@ interface CatalogItem {
   subtitle: string;
   text: string;
   cover: string;
-  coverWidth: number;
-  coverHeight: number;
+  coverWidth?: number | undefined;
+  coverHeight?: number | undefined;
   badge: string;
   oldPrice: string;
   price: string;
   cta: string;
   link: string;
 }
-
-const fallbackCatalog: CatalogItem[] = [
-  {
-    id: 1,
-    featured: true,
-    title: "Colección Bienestar — 4 Ebooks + Mini App Interactiva",
-    subtitle: "Pack Completo · 4 eBooks + Mini App Interactiva",
-    text: "El programa integral definitivo: incluye los 4 eBooks esenciales de nutrición consciente, planes alimentarios y acceso a su mini app interactiva de acompañamiento.",
-    cover: "/coleccion-de-bienestar.webp",
-    coverWidth: 352,
-    coverHeight: 352,
-    badge: "MÁS ELEGIDO · 50% OFF",
-    oldPrice: "$49.900,00",
-    price: "$24.900,00",
-    cta: "Comprar Colección Completa",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/coleccion-de-bienestar",
-  },
-  {
-    id: 2,
-    featured: false,
-    title: "Alimentación en la perimenopausia — Ebook",
-    subtitle: "eBook + Mini App Interactiva",
-    text: "Estrategias nutricionales y hábitos prácticos para transitar esta etapa con equilibrio hormonal, vitalidad y liviandad, sin dietas restrictivas.",
-    cover: "/alimentacion-perimenopausia.webp",
-    coverWidth: 352,
-    coverHeight: 528,
-    badge: "40% OFF",
-    oldPrice: "$25.000,00",
-    price: "$15.000,00",
-    cta: "Comprar eBook",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/alimentacion-en-la-perimenopausia-ebook",
-  },
-  {
-    id: 3,
-    featured: false,
-    title: "Alimentación para favorecer el equilibrio metabólico",
-    subtitle: "eBook + Mini App Interactiva",
-    text: "Una guía clara y aplicable para activar tu metabolismo, regular tus niveles de energía y desinflamar tu cuerpo desde la ciencia y la empatía.",
-    cover: "/equilibrio-metabolico.webp",
-    coverWidth: 352,
-    coverHeight: 528,
-    badge: "40% OFF",
-    oldPrice: "$25.000,00",
-    price: "$15.000,00",
-    cta: "Comprar eBook",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/alimentacion-para-favorecer-el-equilibrio-metabolico",
-  },
-  {
-    id: 4,
-    featured: false,
-    title: "Estrategias para controlar la ansiedad con la comida — Ebook",
-    subtitle: "eBook + Mini App Interactiva",
-    text: "Herramientas de nutrición consciente y gestión emocional para liberarte del hambre emocional, los picoteos constantes y la culpa al comer.",
-    cover: "/ansiedad-comida.webp",
-    coverWidth: 352,
-    coverHeight: 528,
-    badge: "40% OFF",
-    oldPrice: "$25.000,00",
-    price: "$15.000,00",
-    cta: "Comprar eBook",
-    link: "https://tienda.nutricioninnovadora.com.ar/products/estrategias-para-controlar-la-ansiedad-con-la-comida-ebook",
-  },
-];
 
 function mapEbook(item: SanityEbook, index: number): CatalogItem {
   return {
@@ -195,11 +129,9 @@ function mapEbook(item: SanityEbook, index: number): CatalogItem {
     title: item.title,
     subtitle: item.subtitle ?? "",
     text: item.description ?? "",
-    cover: item.cover
-      ? urlFor(item.cover).width(800).auto("format").url()
-      : "/hero.webp",
-    coverWidth: item.coverWidth ?? 800,
-    coverHeight: item.coverHeight ?? 800,
+    cover: item.cover ? urlFor(item.cover).width(800).auto("format").url() : "",
+    coverWidth: item.coverWidth,
+    coverHeight: item.coverHeight,
     badge: item.badge ?? "",
     oldPrice: item.oldPrice ?? "",
     price: item.price ?? "",
@@ -210,7 +142,27 @@ function mapEbook(item: SanityEbook, index: number): CatalogItem {
 
 function Catalog({ products }: { products: CatalogItem[] }) {
   if (products.length === 0) {
-    return null;
+    return (
+      <section
+        id="catalogo"
+        className="mx-auto max-w-7xl px-5 pb-20 pt-10 lg:px-10 lg:pb-28 lg:pt-14"
+      >
+        <SectionTitle kicker="Catálogo oficial" center>
+          Elegí cómo transformar tu bienestar
+        </SectionTitle>
+        <p className="mx-auto mt-6 max-w-xl text-center leading-7 text-muted-foreground">
+          No pudimos cargar el catálogo en este momento. Escribinos por WhatsApp
+          y te pasamos la información actualizada.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button asChild size="lg">
+            <a href={WHATSAPP} target="_blank" rel="noreferrer">
+              Escribir por WhatsApp
+            </a>
+          </Button>
+        </div>
+      </section>
+    );
   }
 
   const featuredProduct = products.find((p) => p.featured) || products[0]!;
@@ -591,7 +543,7 @@ function buildStructuredData(products: CatalogItem[]) {
       webPage,
       service,
       faqPage,
-      productList,
+      ...(products.length > 0 ? [productList] : []),
     ],
   };
 }
