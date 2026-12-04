@@ -8,30 +8,44 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 
+const TIENDA_URL = "https://tienda.nutricioninnovadora.com.ar/";
+
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">
-          Page not found
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <main className="flex min-h-screen items-center justify-center bg-background px-5 py-20 text-center">
+      <div className="mx-auto max-w-lg">
+        <p className="font-display text-6xl font-semibold leading-none text-primary sm:text-7xl">
+          404
         </p>
-        <div className="mt-6">
+        <h1 className="mt-4 text-2xl font-medium text-foreground sm:text-3xl">
+          No encontramos esta página
+        </h1>
+        <p className="mt-3 text-sm leading-7 text-muted-foreground">
+          Puede que el enlace esté mal escrito o que la página se haya movido.
+          Podés volver al inicio o ir directo a la tienda.
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Volver al inicio
           </Link>
+          <a
+            href={TIENDA_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center rounded-md border border-primary/50 px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            Ir a la tienda
+          </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -138,6 +152,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Analytics />
     </QueryClientProvider>
   );
 }

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Gift,
   Instagram,
+  Mail,
   Menu,
   ShieldCheck,
   ShoppingBag,
@@ -32,6 +33,7 @@ const navLinks = [
 const SITE_URL = "https://nutricioninnovadora.com.ar";
 const SITE_NAME = "Nutrición Innovadora";
 const CONTACT_PHONE = "+5493544507975";
+const CONTACT_EMAIL = "contacto@nutricioninnovadora.com.ar";
 const INSTAGRAM_URL = "https://www.instagram.com/marielabarruti.nutricionista";
 
 export const Route = createFileRoute("/")({
@@ -421,6 +423,7 @@ function buildStructuredData(products: CatalogItem[]) {
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/logo.webp`,
     image: `${SITE_URL}/hero.webp`,
+    email: CONTACT_EMAIL,
     description:
       "Nutrición online en toda Argentina. eBooks y mini apps interactivas de alimentación consciente, microbiota, perimenopausia y ansiedad por la comida, creados por la Lic. Mariela Barruti.",
     founder: { "@id": personId },
@@ -1089,6 +1092,14 @@ function Index() {
                     className="inline-flex items-center gap-2.5 text-muted-foreground transition-colors hover:text-primary"
                   >
                     <Instagram className="size-4" /> Instagram
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="inline-flex items-center gap-2.5 text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <Mail className="size-4" /> {CONTACT_EMAIL}
                   </a>
                 </li>
                 <li>

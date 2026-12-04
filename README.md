@@ -9,20 +9,21 @@ Sitio oficial de la Lic. Mariela Barruti: nutrición online en toda Argentina y 
 - **Panel de eBooks (Sanity Studio):** https://nutricion-innovadora.sanity.studio
 - **Instagram:** https://www.instagram.com/marielabarruti.nutricionista
 - **WhatsApp:** https://wa.me/5493544507975
+- **Email:** contacto@nutricioninnovadora.com.ar
 
 ## Tecnologías
 
-| Tecnología | Para qué se usa |
-| --- | --- |
-| TanStack Start | Esqueleto del sitio: arma las páginas y las renderiza en el servidor para que carguen rápido. |
-| React 19 | Librería con la que están construidas las interfaces. |
-| Vite 7 | Herramienta de desarrollo y de build. |
-| Tailwind CSS 4 | Da los estilos visuales (colores, espacios, tipografías). |
-| shadcn/ui + Radix UI | Componentes ya hechos y accesibles (botones, menús, acordeones). |
-| Nitro | Empaqueta el sitio para publicarlo en producción. |
-| TypeScript | JavaScript con tipos, para detectar errores antes de publicar. |
-| Sanity CMS | Gestiona el catálogo de eBooks y sus portadas desde un panel web sin tocar código. |
-| ESLint + Prettier | Controlan la calidad y el formato del código. |
+| Tecnología           | Para qué se usa                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| TanStack Start       | Esqueleto del sitio: arma las páginas y las renderiza en el servidor para que carguen rápido. |
+| React 19             | Librería con la que están construidas las interfaces.                                         |
+| Vite 7               | Herramienta de desarrollo y de build.                                                         |
+| Tailwind CSS 4       | Da los estilos visuales (colores, espacios, tipografías).                                     |
+| shadcn/ui + Radix UI | Componentes ya hechos y accesibles (botones, menús, acordeones).                              |
+| Nitro                | Empaqueta el sitio para publicarlo en producción.                                             |
+| TypeScript           | JavaScript con tipos, para detectar errores antes de publicar.                                |
+| Sanity CMS           | Gestiona el catálogo de eBooks y sus portadas desde un panel web sin tocar código.            |
+| ESLint + Prettier    | Controlan la calidad y el formato del código.                                                 |
 
 ## Requisitos
 
