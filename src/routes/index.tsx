@@ -16,12 +16,17 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { faqs } from "@/lib/content";
 import { fetchEbooks, urlFor, type SanityEbook } from "@/lib/sanity";
-
-const WHATSAPP = `https://wa.me/5493544507975?text=${encodeURIComponent(
-  "¡Hola! Quiero recibir asesoramiento personalizado sobre los eBooks de Nutrición Innovadora. ¡Gracias!",
-)}`;
-const TIENDA = "https://tienda.nutricioninnovadora.com.ar/";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  INSTAGRAM_URL,
+  SITE_NAME,
+  SITE_URL,
+  TIENDA,
+  WHATSAPP,
+} from "@/lib/site";
 
 const navLinks = [
   { href: "#quien-soy", label: "Quién soy" },
@@ -29,12 +34,6 @@ const navLinks = [
   { href: "#opiniones", label: "Opiniones" },
   { href: "#preguntas", label: "Preguntas frecuentes" },
 ];
-
-const SITE_URL = "https://nutricioninnovadora.com.ar";
-const SITE_NAME = "Nutrición Innovadora";
-const CONTACT_PHONE = "+5493544507975";
-const CONTACT_EMAIL = "contacto@nutricioninnovadora.com.ar";
-const INSTAGRAM_URL = "https://www.instagram.com/marielabarruti.nutricionista";
 
 export const Route = createFileRoute("/")({
   loader: async (): Promise<CatalogItem[]> => {
@@ -378,29 +377,6 @@ const testimonials = [
   },
 ];
 
-const faqs: [string, string][] = [
-  [
-    "¿Cuánto tiempo necesito por día?",
-    "Podés avanzar a tu ritmo. Con 15 a 20 minutos por día ya podés incorporar conceptos y empezar a aplicarlos.",
-  ],
-  [
-    "¿Lo puedo ver desde el celular?",
-    "Sí. Todo el contenido funciona en celular, tablet y computadora. La mini app está optimizada para Android y navegadores modernos.",
-  ],
-  [
-    "¿Voy a tener soporte?",
-    "Sí. Ante cualquier dificultad con el acceso o los materiales, vas a poder escribirnos para recibir ayuda.",
-  ],
-  [
-    "¿Por cuánto tiempo tengo acceso?",
-    "El acceso es de por vida. Podés volver al contenido siempre que lo necesites y avanzar sin apuro.",
-  ],
-  [
-    "¿Qué formas de pago aceptan?",
-    "Escribinos por WhatsApp y te contamos las opciones disponibles al momento de tu compra.",
-  ],
-];
-
 function parseArsPrice(price: string) {
   return Number(price.replace(/[^\d,]/g, "").replace(",", "."));
 }
@@ -408,6 +384,37 @@ function parseArsPrice(price: string) {
 function absoluteUrl(value: string) {
   return value.startsWith("http") ? value : `${SITE_URL}${value}`;
 }
+
+const merchantReturnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "AR",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 7,
+  returnMethod: "https://schema.org/ReturnByMail",
+  returnFees: "https://schema.org/FreeReturn",
+};
+
+// Productos digitales: entrega inmediata y sin costo.
+const digitalDelivery = {
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "ARS" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "AR" },
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: {
+      "@type": "QuantitativeValue",
+      minValue: 0,
+      maxValue: 0,
+      unitCode: "DAY",
+    },
+    transitTime: {
+      "@type": "QuantitativeValue",
+      minValue: 0,
+      maxValue: 0,
+      unitCode: "DAY",
+    },
+  },
+};
 
 function buildStructuredData(products: CatalogItem[]) {
   const organizationId = `${SITE_URL}/#organization`;
@@ -531,6 +538,8 @@ function buildStructuredData(products: CatalogItem[]) {
             availability: "https://schema.org/InStock",
             url: product.link,
             seller: { "@id": organizationId },
+            hasMerchantReturnPolicy: merchantReturnPolicy,
+            shippingDetails: digitalDelivery,
           },
         },
       };

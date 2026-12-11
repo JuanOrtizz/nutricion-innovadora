@@ -53,7 +53,7 @@ VITE_SANITY_DATASET=production
 ## Estructura del proyecto
 
 ```
-public/               Imágenes y archivos estáticos (robots.txt, sitemap.xml, llms.txt)
+public/               Imágenes y archivos estáticos (robots.txt, sitemap.xml)
 sanity/               Schemas de Sanity CMS (ebook.ts)
 src/
   components/         Componentes reutilizables de la interfaz
@@ -78,7 +78,7 @@ El sitio incluye:
 - Datos estructurados JSON-LD (`@graph`): Organization, ProfessionalService, Person, WebSite, WebPage, Service, FAQPage e ItemList de productos con precios en ARS.
 - `public/robots.txt` con permiso explícito a buscadores y asistentes de IA.
 - `public/sitemap.xml` con la página principal.
-- `public/llms.txt` con resumen, productos, preguntas frecuentes y enlaces para asistentes de IA.
+- `llms.txt` generado automáticamente desde Sanity (con caché de 7 días) con resumen, productos, preguntas frecuentes y enlaces para asistentes de IA.
 - Imágenes en WebP con `width`/`height` y `alt` descriptivos.
 
 ## DNS
@@ -90,7 +90,7 @@ El subdominio `tienda.nutricioninnovadora.com.ar` se administra por separado; no
 ## Mantenimiento
 
 - Actualizar `lastmod` en `public/sitemap.xml` cuando cambie el contenido.
-- Mantener actualizados los precios y productos en `public/llms.txt`.
+- `llms.txt` se genera solo desde Sanity (no editarlo a mano); tiene caché de 7 días.
 - Revisar que `robots.txt`, `sitemap.xml` y `llms.txt` respondan correctamente en producción.
 - Ejecutar `npm run lint` y `npm run build` antes de publicar cambios.
 
